@@ -503,6 +503,21 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
 .hero.hn2 canvas.snow{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hero.hn2 h1 .c{font-family:var(--f-d)}
 .hxt{margin:0 0 4px}
+.hero.hn2{padding:18px 16px 16px}
+.hero.hn2 .hxlogo{width:100px;height:100px;margin-top:2px}
+.hero.hn2 .hxlogo img{width:92px;height:92px}
+.hero.hn2 .hxlogo:before{inset:-7px}.hero.hn2 .hxlogo:after{inset:-16px}
+.hero.hn2 .hxorb{inset:-13px}
+.hero.hn2 .kick{margin-top:14px}
+.hero.hn2 h1{font-size:44px;margin-top:4px}
+.hero.hn2 .hxsub{margin-top:8px;font-size:14px;line-height:1.45}
+.hero.hn2 .hxstage{height:92px;margin-top:4px}
+.hero.hn2 .hxgoal2{width:92px;height:52px;margin-left:-46px;top:4px}
+.hero.hn2 .hxgl{top:52px;font-size:26px}
+.hero.hn2 .cta{margin-top:4px;gap:8px}
+.hero.hn2 .btn{padding:11px 20px;min-height:44px;font-size:16px}
+.hero.hn2 .hset{margin-top:8px}
+.hero.hn2 .cd{margin-top:8px}
 </style>
 </head>
 <body>
@@ -865,7 +880,6 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var goal = h('div', { class: 'hxstage', 'aria-hidden': 'true', html: '<div class="hxfloor"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><g fill="none" stroke="rgba(247,222,149,.55)" stroke-width="1.6"><rect x="6" y="0" width="288" height="146"/><rect x="62" y="0" width="176" height="68"/><rect x="108" y="0" width="84" height="26"/><path d="M112 68A38 38 0 0 0 188 68"/></g><circle cx="150" cy="46" r="2.4" fill="rgba(247,222,149,.8)"/></svg></div><svg class="hxgoal2" viewBox="0 0 108 62"><path class="hxgnet" d="M8 8h92M8 20h92M8 32h92M8 44h92M20 4v54M34 4v54M48 4v54M62 4v54M76 4v54M90 4v54"/><path class="hxgpost" d="M6 58V6h96v52"/></svg><div class="hxring"></div><div class="hxsps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hxball2"></div><div class="hxgl">GOAL!</div>' });
     var el = h('section', { class: 'hero hn2 hxsh' + (wt ? ' wt' : '') }, h('div', { class: 'hxbeam hxl' }), h('div', { class: 'hxbeam hxr' }), em, cv, h('div', { class: 'hxpitch' }),
       wt && !reduceMo ? h('button', { class: 'snowbtn', 'aria-label': 'তুষার চালু/বন্ধ', onclick: function () { snowOn = !snowOn; try { localStorage.setItem('tgh_snow', snowOn ? '1' : '0'); } catch (e) { /* ignore */ } if (snowOn) startSnow(cv); else cancelAnimationFrame(snowRaf); el.classList.toggle('nosnow', !snowOn); } }, '❄') : null,
-      badge ? h('div', { class: 'seasonb' }, badge) : null,
       h('div', { class: 'hxlogo' }, h('div', { class: 'hxorb' }, h('i')), h('img', { src: 'logo.webp', alt: 'The Goal Hunters' })),
       h('div', { class: 'kick' }, 'eFootball Group · Sylhet'), hxTitle(),
       h('p', { class: 'hxsub' }, 'প্রতিটা ম্যাচে নতুন শিকার। Auction আর Solo, দুই মঞ্চে আমাদের লড়াইয়ের পুরো হিসাব।'), goal, cd,
