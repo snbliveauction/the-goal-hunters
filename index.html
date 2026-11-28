@@ -472,6 +472,25 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
 .hxk span{font:600 13px var(--fd);letter-spacing:.2em;color:var(--gold2);padding:0 22px;position:relative}
 .hxk span:after{content:"";position:absolute;right:-3px;top:50%;width:6px;height:6px;margin-top:-3px;background:var(--gold);transform:rotate(45deg)}
 @keyframes hx_mq{to{transform:translateX(-50%)}}
+.hero.hn2 .hxstage{position:relative;height:138px;margin:12px -18px 0;overflow:hidden;animation:hx_fadeUp .9s 1.3s both;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 100%);mask-image:linear-gradient(180deg,transparent 0,#000 22%,#000 100%)}
+.hero.hn2 .hxfloor{position:absolute;left:-8%;right:-8%;top:34px;bottom:-46px;transform:perspective(280px) rotateX(56deg);transform-origin:50% 100%;background:repeating-linear-gradient(0deg,rgba(39,179,95,.20) 0 22px,rgba(39,179,95,.07) 22px 44px);-webkit-mask-image:radial-gradient(75% 90% at 50% 100%,#000 40%,transparent 100%);mask-image:radial-gradient(75% 90% at 50% 100%,#000 40%,transparent 100%)}
+.hero.hn2 .hxfloor svg{position:absolute;inset:0;width:100%;height:100%}
+.hero.hn2 .hxgoal2{position:absolute;left:50%;top:6px;width:124px;height:70px;margin-left:-62px;animation:hx_gh 7s ease-in-out infinite}
+.hero.hn2 .hxgnet{fill:none;stroke:rgba(255,255,255,.32);stroke-width:1}
+.hero.hn2 .hxgpost{fill:none;stroke:#fff;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@keyframes hx_gh{0%,44%,66%,100%{filter:none;transform:none}48%{filter:drop-shadow(0 0 14px rgba(247,222,149,.95));transform:scale(1.07)}}
+.hero.hn2 .hxball2{position:absolute;left:28%;top:116px;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0 30%,#dfe7fa 62%,#7e8aa8 100%);box-shadow:0 6px 12px rgba(0,0,0,.5);transform:translate(-50%,-50%) scale(1.5);opacity:0;animation:hx_ball 7s infinite}
+@keyframes hx_ball{0%{opacity:0;left:28%;top:116px;transform:translate(-50%,-50%) scale(1.5) rotate(0)}4%,8%{opacity:1;left:28%;top:116px;transform:translate(-50%,-50%) scale(1.5) rotate(0)}24%{left:37%;top:54px;transform:translate(-50%,-50%) scale(1) rotate(380deg)}44%{opacity:1;left:50%;top:38px;transform:translate(-50%,-50%) scale(.55) rotate(760deg)}47%{opacity:0;left:50%;top:38px;transform:translate(-50%,-50%) scale(.5) rotate(800deg)}100%{opacity:0;left:28%;top:116px}}
+.hero.hn2 .hxring{position:absolute;left:50%;top:38px;width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;border:2px solid #F7DE95;opacity:0;animation:hx_ring 7s infinite}
+@keyframes hx_ring{0%,44%{opacity:0;transform:scale(.4)}46%{opacity:.95}62%,100%{opacity:0;transform:scale(5.5)}}
+.hero.hn2 .hxsps i{position:absolute;left:50%;top:38px;width:5px;height:5px;margin:-2px;border-radius:50%;background:#F7DE95;box-shadow:0 0 8px #E9B54A;opacity:0;animation:hx_sp 7s infinite}
+.hero.hn2 .hxsps i:nth-child(1){--x:-70px;--y:-6px}.hero.hn2 .hxsps i:nth-child(2){--x:-48px;--y:-30px}.hero.hn2 .hxsps i:nth-child(3){--x:-20px;--y:-40px}.hero.hn2 .hxsps i:nth-child(4){--x:18px;--y:-42px}.hero.hn2 .hxsps i:nth-child(5){--x:48px;--y:-30px}.hero.hn2 .hxsps i:nth-child(6){--x:72px;--y:-4px}.hero.hn2 .hxsps i:nth-child(7){--x:-34px;--y:24px}.hero.hn2 .hxsps i:nth-child(8){--x:36px;--y:26px}
+@keyframes hx_sp{0%,45%{opacity:0;transform:translate(0,0)}47%{opacity:1}64%,100%{opacity:0;transform:translate(var(--x),var(--y))}}
+.hero.hn2 .hxgl{position:absolute;left:50%;top:78px;transform:translateX(-50%) scale(.6);font:700 34px var(--fd);letter-spacing:.16em;color:#F7DE95;text-shadow:0 0 20px rgba(233,181,74,.9);opacity:0;animation:hx_gl2 7s infinite;white-space:nowrap}
+@keyframes hx_gl2{0%,46%{opacity:0;transform:translateX(-50%) scale(.6)}52%{opacity:1;transform:translateX(-50%) scale(1.14)}58%,70%{opacity:1;transform:translateX(-50%) scale(1)}80%,100%{opacity:0;transform:translateX(-50%) scale(1)}}
+.hero.hn2{border-color:rgba(233,181,74,.38);background:radial-gradient(80% 46% at 50% 16%,#1d3f94 0%,transparent 70%),linear-gradient(#04091c,#071336 55%,#030818)}
+.hxt{background:linear-gradient(90deg,#071336,#112b66 50%,#071336)!important;border:1px solid rgba(233,181,74,.4)!important;box-shadow:0 8px 22px rgba(7,19,54,.25)}
+.hxk span{color:#F7DE95}
 .hero.hn2,.hxt{--gold:#E9B54A;--gold2:#F7DE95;--gold3:#9C6B14;--mist:#B9C8EE;--glass:rgba(255,255,255,.07);--line:rgba(159,184,255,.22);--fd:var(--f-d);--fb:var(--f-b)}
 .hero.hn2:before{display:none}
 .hero.hn2 .kick{margin-top:24px;color:#9fb8ff}
@@ -843,7 +862,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
   function heroBox() {
     var st = S.settings || {}, k = themeKey(), wt = k === 'winter', th = THEMES[k], cv = wt ? h('canvas', { class: 'snow' }) : null, em = h('canvas', { class: 'hxem' });
     var badge = st.season || th.badge, cd = countdownBox(Date.parse(st.cdTo || ''), st.cdLabel), jurl = /^https?:\/\//i.test(st.joinUrl || '') ? st.joinUrl : '';
-    var goal = h('div', { class: 'hxshot', 'aria-hidden': 'true', html: '<div class="hxbx"><div class="hxby"></div></div><svg class="hxgoal hxhit" viewBox="0 0 108 62"><path class="hxgnet" d="M8 8h92M8 20h92M8 32h92M8 44h92M20 4v54M34 4v54M48 4v54M62 4v54M76 4v54M90 4v54"/><path class="hxgpost" d="M6 58V6h96v52"/></svg><div class="hxgl">GOAL!</div>' });
+    var goal = h('div', { class: 'hxstage', 'aria-hidden': 'true', html: '<div class="hxfloor"><svg viewBox="0 0 300 150" preserveAspectRatio="none"><g fill="none" stroke="rgba(247,222,149,.55)" stroke-width="1.6"><rect x="6" y="0" width="288" height="146"/><rect x="62" y="0" width="176" height="68"/><rect x="108" y="0" width="84" height="26"/><path d="M112 68A38 38 0 0 0 188 68"/></g><circle cx="150" cy="46" r="2.4" fill="rgba(247,222,149,.8)"/></svg></div><svg class="hxgoal2" viewBox="0 0 108 62"><path class="hxgnet" d="M8 8h92M8 20h92M8 32h92M8 44h92M20 4v54M34 4v54M48 4v54M62 4v54M76 4v54M90 4v54"/><path class="hxgpost" d="M6 58V6h96v52"/></svg><div class="hxring"></div><div class="hxsps"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hxball2"></div><div class="hxgl">GOAL!</div>' });
     var el = h('section', { class: 'hero hn2 hxsh' + (wt ? ' wt' : '') }, h('div', { class: 'hxbeam hxl' }), h('div', { class: 'hxbeam hxr' }), em, cv, h('div', { class: 'hxpitch' }),
       wt && !reduceMo ? h('button', { class: 'snowbtn', 'aria-label': 'তুষার চালু/বন্ধ', onclick: function () { snowOn = !snowOn; try { localStorage.setItem('tgh_snow', snowOn ? '1' : '0'); } catch (e) { /* ignore */ } if (snowOn) startSnow(cv); else cancelAnimationFrame(snowRaf); el.classList.toggle('nosnow', !snowOn); } }, '❄') : null,
       badge ? h('div', { class: 'seasonb' }, badge) : null,
@@ -1266,7 +1285,12 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       w.append(topBoard(t, 'Golden Boot', pl.filter(function (p) { return p.gl > 0; }).sort(function (x, y) { return y.gl - x.gl || y.rt - x.rt; }).map(function (p) { return { n: p.n, ph: p.ph, team: p.team, v: p.gl }; }), 'গোল', 'tgh-golden-boot.png', 'Goals', 'gb'),
         topBoard(t, 'Most Clean Sheets', pl.filter(function (p) { return p.cs > 0; }).sort(function (x, y) { return y.cs - x.cs || y.rt - x.rt; }).map(function (p) { return { n: p.n, ph: p.ph, team: p.team, v: p.cs }; }), 'ক্লিনশিট', 'tgh-clean-sheets.png', 'Clean Sheets', 'gk'));
     }
-    w.append(type === 'auction' ? momBoard(t, ms) : board('⭐ Man of the Match', mm, 'বার'));
+    if (type === 'solo') {
+      var spl = playersOf(t, ms);
+      w.append(topBoard(t, 'Golden Boot', spl.filter(function (p) { return p.gl > 0; }).sort(function (x, y) { return y.gl - x.gl || y.rt - x.rt; }).map(function (p) { return { n: p.n, ph: p.ph, team: p.team, v: p.gl }; }), 'গোল', 'tgh-golden-boot.png', 'Goals', 'gb'));
+      if (spl.length) w.append(ratedBoard(t, spl));
+      if (mm.length) w.append(board('⭐ Man of the Match', mm, 'বার'));
+    } else w.append(type === 'auction' ? momBoard(t, ms) : board('⭐ Man of the Match', mm, 'বার'));
     var tot = ms.filter(function (m) { return doneM(m); }), goals = tot.reduce(function (s, m) { return s + matchGoals(m); }, 0);
     w.append(h('div', { class: 'stats', style: 'margin-top:12px' }, h('div', { class: 'stat' }, h('b', null, tot.length), h('span', null, 'ম্যাচ')), h('div', { class: 'stat' }, h('b', null, goals), h('span', null, 'গোল')), h('div', { class: 'stat' }, h('b', null, tot.length ? (goals / tot.length).toFixed(1) : '0'), h('span', null, 'গড়/ম্যাচ'))));
     return w;
@@ -2306,7 +2330,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var map = {};
     function get(n, tid) { var k = norm(n); if (!map[k]) map[k] = { id: k, n: n, team: tid, g: 0, gl: 0, cs: 0, w: 0, rs: 0, sx: 0, t: { sh: 0, sot: 0, ps: 0, sps: 0, cr: 0, ic: 0, tk: 0, sv: 0 } }; return map[k]; }
     ms.filter(doneM).forEach(function (m) {
-      (m.g || []).forEach(function (g) {
+      ((m.g || []).length ? m.g : (t.type === 'solo' && m.as != null && m.bs != null ? [{ pa: pname(t, m.a), pb: pname(t, m.b), as: m.as, bs: m.bs }] : [])).forEach(function (g) {
         [[g.pa, m.a, +g.as, +g.bs, g.xa || null], [g.pb, m.b, +g.bs, +g.as, g.xb || null]].forEach(function (s) {
           var p = get(s[0], s[1]); p.g++; p.gl += s[2]; if (s[3] === 0) p.cs++; if (s[2] > s[3]) p.w++; p.rs += rate(s[2], s[3], s[4]);
           if (s[4]) { p.sx++; Object.keys(p.t).forEach(function (k) { p.t[k] += +s[4][k] || 0; }); }
@@ -2361,7 +2385,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       var c = PAL[i], pt = partMap(t)[r.team] || {}, card = h('div', { class: 'tbc' });
       card.append(gb ? h('div', { class: 'tbr' }, i === 0 ? '👑' : String(i + 1)) : null, r.ph ? h('img', { class: 'tbm', src: r.ph, alt: '' }) : h('div', { class: 'tbx' }, String(r.n).charAt(0).toUpperCase()),
         h('div', { class: 'tbo', style: 'background:linear-gradient(180deg,transparent 28%,' + c[0] + ' 58%,' + c[1] + ' 100%)' }),
-        h('div', { class: 'tbi' }, h('div', { class: 'tbn' }, r.n), h('div', { class: 'tbv' }, r.v), h('div', { class: 'tbk' }, crest({ n: pt.n || '', logo: pt.logo }, 28))));
+        h('div', { class: 'tbi' }, h('div', { class: 'tbn' }, r.n), h('div', { class: 'tbv' }, r.v), h('div', { class: 'tbk' }, t.type === 'solo' ? null : crest({ n: pt.n || '', logo: pt.logo }, 28))));
       g.append(card);
     });
     tb.append(g);
@@ -2487,7 +2511,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       var tm = pm[p.team] || {}, np = nameParts(p.n);
       inn.append(h('div', { class: 'rqr' }, h('div', { class: 'rqp' }, p.ph ? h('img', { src: p.ph, alt: '' }) : h('span', null, p.n.charAt(0).toUpperCase())),
         h('div', { class: 'rqt' }, np[0] ? h('i', null, np[0]) : null, h('b', null, np[1]), h('small', null, 'RATING ' + p.rt.toFixed(1) + ' · ' + p.gl + ' GOALS · ' + p.g + ' GAMES')),
-        h('div', { class: 'rqk' }, crest({ n: tm.n || '', logo: tm.logo }, 34))));
+        h('div', { class: 'rqk' }, t && t.type === 'solo' ? null : crest({ n: tm.n || '', logo: tm.logo }, 34))));
     });
     box.append(inn, h('button', { class: 'btn', style: 'width:100%;margin-top:12px;background:#9B1030;color:#fff', onclick: function () { openCardSheet('Top Rated Players', function () { return drawRatedCard(t, rows); }, 'tgh-top-rated.png'); } }, '📤 শেয়ার করুন'));
     return box;
