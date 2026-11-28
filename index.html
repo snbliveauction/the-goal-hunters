@@ -331,6 +331,7 @@ html[data-theme=winter] .hero.wt .lg{box-shadow:0 0 0 3px #F6D27A,0 0 34px rgba(
 details.rdd{margin-top:10px;border:1px solid var(--line);border-radius:14px;background:#fff;padding:2px 12px}
 details.rdd summary{cursor:pointer;list-style:none;padding:12px 0;font:600 14px var(--f-d);letter-spacing:.1em;color:var(--green2);display:flex;justify-content:space-between;align-items:center}
 details.rdd summary::-webkit-details-marker{display:none}details.rdd summary small{font:600 12px var(--f-b);color:var(--mute);letter-spacing:0}
+.meh{display:flex;align-items:center;gap:10px;margin-top:12px}.meh .btn{margin-left:auto;flex:none}.opc{margin-top:10px}.oph{display:flex;align-items:center;gap:12px}.opi{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}.opi small{color:var(--mute);font-size:12.5px}.opt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.opt a{text-decoration:none}.cp.pc{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 5px}
 .rdh .nw{background:#E5484D;color:#fff;border-radius:99px;padding:2px 9px;font:700 11px var(--f-b);letter-spacing:.08em}
 .perf{margin-top:12px;border-radius:18px;padding:14px;background:linear-gradient(160deg,#0B2C66,#14439A);color:#fff}
 .perf h4{margin:0 0 10px;font:700 15px var(--f-d);letter-spacing:.12em;color:#F6D27A}
@@ -583,7 +584,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
   }
 
   /* ================= state ================= */
-  var S = { icard: (function () { try { return new URLSearchParams(location.search).get('icard') || ''; } catch (e) { return ''; } })(), settings: {}, tab: 'home', committee: [], subm: [], inst: null, players: [], tours: [], notices: [], champs: [], mt: { auction: [], solo: [] }, tid: { auction: null, solo: null }, sub: { auction: 'table', solo: 'table' }, user: null, canWrite: false, sheet: null, q: '', ready: { players: 0, tours: 0 }, subs: {} };
+  var S = { icard: (function () { try { return new URLSearchParams(location.search).get('icard') || ''; } catch (e) { return ''; } })(), settings: {}, tab: 'home', committee: [], subm: [], inst: null, players: [], tours: [], notices: [], champs: [], mt: { auction: [], solo: [] }, tid: { auction: null, solo: null }, sub: { auction: 'table', solo: 'fixtures' }, user: null, canWrite: false, sheet: null, q: '', ready: { players: 0, tours: 0 }, subs: {} };
   var TYPES = { auction: { label: 'Auction', bn: 'অকশন টুর্নামেন্ট', ico: '🪙' }, solo: { label: 'Solo', bn: 'সোলো টুর্নামেন্ট', ico: '🎯' } };
   var db, auth;
 
@@ -667,7 +668,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     if (double) { var cnt = rounds.length; for (i = 0; i < cnt; i++) rounds.push(rounds[i].map(function (p) { return [p[1], p[0]]; })); }
     return rounds;
   }
-  function stageLabel(m) { if (m.stage === 'league' && m.grp) return 'গ্রুপ ' + m.grp + ' · রাউন্ড ' + m.rd; if (m.stage === 'r16') return 'রাউন্ড অব ১৬ · ম্যাচ ' + m.rd; if (m.stage === 'qf') return 'কোয়ার্টার-ফাইনাল · ম্যাচ ' + m.rd; return m.stage === 'q1' ? 'কোয়ালিফায়ার ১' : m.stage === 'el' ? 'এলিমিনেটর' : m.stage === 'q2' ? 'কোয়ালিফায়ার ২' : m.stage === 'sf' ? 'সেমিফাইনাল' : m.stage === 'final' ? 'ফাইনাল' : m.stage === 'third' ? 'তৃতীয় স্থান' : 'রাউন্ড ' + m.rd; }
+  function stageLabel(m) { if (m.stage === 'league' && S.tours.some(function (t) { return t.id === m.tid && t.type === 'solo'; })) return m.grp ? 'গ্রুপ ' + m.grp : 'লীগ ম্যাচ'; if (m.stage === 'league' && m.grp) return 'গ্রুপ ' + m.grp + ' · রাউন্ড ' + m.rd; if (m.stage === 'r16') return 'রাউন্ড অব ১৬ · ম্যাচ ' + m.rd; if (m.stage === 'qf') return 'কোয়ার্টার-ফাইনাল · ম্যাচ ' + m.rd; return m.stage === 'q1' ? 'কোয়ালিফায়ার ১' : m.stage === 'el' ? 'এলিমিনেটর' : m.stage === 'q2' ? 'কোয়ালিফায়ার ২' : m.stage === 'sf' ? 'সেমিফাইনাল' : m.stage === 'final' ? 'ফাইনাল' : m.stage === 'third' ? 'তৃতীয় স্থান' : 'রাউন্ড ' + m.rd; }
   function leagueProgress(ms) { var l = ms.filter(function (m) { return m.stage === 'league'; }); return { total: l.length, done: l.filter(doneM).length }; }
 
   function parseScorers(txt) {
@@ -1009,6 +1010,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     if (t.status === 'done' && t.champ) { var cb = h('div', { class: 'champ', style: 'margin-top:12px' }, h('small', null, 'CHAMPIONS'), h('h3', null, t.champ.n), t.runner ? h('div', { style: 'margin-top:6px;color:#D3DDF5' }, '🥈 ' + t.runner.n + (t.third ? '   🥉 ' + t.third.n : '')) : null, h('button', { class: 'btn alt sm', style: 'margin-top:12px', onclick: function () { openChampCard(S.champs.filter(function (c) { return c.tid === t.id; })[0] || { name: t.name, type: t.type, season: t.season, champ: t.champ, runner: t.runner, third: t.third }); } }, '⬇ চ্যাম্পিয়ন কার্ড')); w.append(cb); }
     if (type === 'auction') { var sl = motmSlider(t, ms); if (sl) w.append(sl); } else clearInterval(motmTimer);
     var subs = [['table', 'টেবিল'], ['fixtures', 'ম্যাচ'], ['ko', 'নকআউট'], ['stats', 'স্ট্যাটস'], ['parts', type === 'solo' ? 'প্লেয়ার' : 'স্কোয়াড']]; if (type === 'auction') { subs.splice(4, 0, ['stars', '⭐ Dream XI']); subs.push(['rules', '📜 অকশন রুলস']); } if (S.canWrite) subs.push(['manage', '⚙ ম্যানেজ']);
+    if (type === 'solo') { subs.splice(1, 1); subs.unshift(['fixtures', '⚽ আমার ম্যাচ']); }
     var sub = S.sub[type]; if (!subs.some(function (s) { return s[0] === sub; })) sub = S.sub[type] = 'table';
     var seg = h('div', { class: 'seg', role: 'group' }); subs.forEach(function (s) { seg.append(h('button', { type: 'button', 'aria-pressed': sub === s[0] ? 'true' : 'false', onclick: function () { S.sub[type] = s[0]; draw(); } }, s[1])); }); w.append(seg);
     var body = { table: tableSub, fixtures: fixturesSub, ko: koSub, stats: statsSub, stars: starsSub, parts: partsSub, rules: rulesView, manage: manageSub }[sub](t, ms, type);
@@ -1273,9 +1275,62 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     else el.append(h('div', { class: 'ex hint' }, S.canWrite ? (gm ? '🔎 গেম দেখুন / এডিট' : '📝 রেজাল্ট দিন') : (gm ? '＋ আপনার গেমের রেজাল্ট জমা দিন' : '＋ রেজাল্ট জমা দিন')));
     return el;
   }
+  /* ---- solo: no rounds, pick your name and see your opponents ---- */
+  var soloQ = '', soloOpen = {};
+  function soloMeGet(tid) { if (S.soloMe && S.soloMe.tid === tid) return S.soloMe.id; try { return localStorage.getItem('tghSoloMe:' + tid) || ''; } catch (e) { return ''; } }
+  function soloMeSet(tid, id) { S.soloMe = { tid: tid, id: id }; soloQ = ''; try { localStorage.setItem('tghSoloMe:' + tid, id); } catch (e) { /* ignore */ } draw(); }
+  function oppCard(t, m, meId) {
+    var side = m.a === meId ? 'a' : 'b', op = partMap(t)[side === 'a' ? m.b : m.a] || { n: '—' }, pl = playerOf(op.n) || {}, fb = /^https?:\/\//i.test(pl.fb || '') ? pl.fb : '';
+    var info = h('div', { class: 'opi' }, h('b', null, op.n),
+      m.stage !== 'league' ? h('small', null, stageLabel(m)) : null,
+      pl.gid ? h('small', null, '🎮 ' + pl.gid) : null);
+    var tools = h('div', { class: 'opt' },
+      pl.gid ? h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { copyText(pl.gid, 'ID কপি হয়েছে ✅'); } }, '📋 ID কপি') : null,
+      fb ? h('a', { class: 'btn ghost sm', href: fb, target: '_blank', rel: 'noopener noreferrer' }, '💬 Facebook') : null);
+    return h('div', { class: 'card opc' }, h('div', { class: 'oph' }, crest(op, 48), info), tools.childNodes.length ? tools : null,
+      h('button', { type: 'button', class: 'btn', style: 'width:100%;margin-top:10px', onclick: function () { if (S.canWrite) openResult(t, m); else openSubmit(t, m, side); } }, '📝 স্কোর দিন'));
+  }
+  function soloFixtures(t, ms) {
+    var w = h('div'), parts = (t.parts || []).slice().sort(function (a, b) { return String(a.n).localeCompare(String(b.n)); });
+    var meId = soloMeGet(t.id), me = partMap(t)[meId];
+    if (me) {
+      var mine = ms.filter(function (m) { return m.a === meId || m.b === meId; });
+      var left = mine.filter(function (m) { return !doneM(m); }).sort(function (x, y) { return String(pname(t, x.a === meId ? x.b : x.a)).localeCompare(String(pname(t, y.a === meId ? y.b : y.a))); });
+      var done = mine.filter(doneM).sort(function (x, y) { return (y.dt || 0) - (x.dt || 0); });
+      w.append(h('div', { class: 'card meh' }, crest(me, 48),
+        h('div', { class: 'opi' }, h('b', null, me.n), h('small', null, (me.g ? 'গ্রুপ ' + me.g + ' · ' : '') + 'মোট ' + mine.length + ' ম্যাচ · শেষ ' + done.length + ' · বাকি ' + left.length)),
+        h('button', { type: 'button', class: 'btn ghost sm', onclick: function () { soloMeSet(t.id, ''); } }, 'নাম বদলান')));
+      if (left.length) { w.append(h('div', { class: 'rdh' }, 'খেলা বাকি (' + left.length + ')'), h('p', { class: 'note', style: 'margin-top:6px' }, 'যার সাথে আগে সুযোগ হয় তার সাথেই খেলুন, তারপর তার নিচের "স্কোর দিন" চাপুন।')); left.forEach(function (m) { w.append(oppCard(t, m, meId)); }); }
+      else if (mine.length) w.append(h('div', { class: 'empty', style: 'margin-top:12px' }, '🎉 আপনার সব ম্যাচ শেষ!'));
+      else w.append(h('div', { class: 'empty', style: 'margin-top:12px' }, 'আপনার কোনো ম্যাচ এখনো তৈরি হয়নি'));
+      if (done.length) { w.append(h('div', { class: 'rdh' }, '✓ শেষ হওয়া ম্যাচ (' + done.length + ')')); done.forEach(function (m) { w.append(ticket(t, m)); }); }
+    } else {
+      var q = h('input', { type: 'search', placeholder: 'আপনার নাম লিখুন…', value: soloQ, 'aria-label': 'আপনার নাম খুঁজুন' }), list = h('div', { class: 'chips', style: 'margin-top:10px' });
+      var fill = function () {
+        var v = norm(soloQ), found = parts.filter(function (p) { return !v || norm(p.n).indexOf(v) >= 0; });
+        list.replaceChildren();
+        found.forEach(function (p) { list.append(h('button', { type: 'button', class: 'cp pc', onclick: function () { soloMeSet(t.id, p.id); } }, crest(p, 26), p.n)); });
+        if (!found.length) list.append(h('div', { class: 'note' }, 'এই নামে কেউ নেই, বানান মিলিয়ে দেখুন'));
+      };
+      q.oninput = function () { soloQ = q.value; fill(); }; fill();
+      w.append(h('div', { class: 'card', style: 'margin-top:12px' }, h('b', null, '👤 আপনার নাম বাছুন'), h('p', { class: 'note', style: 'margin:4px 0 10px' }, 'নামে চাপ দিলেই আপনার সব প্রতিপক্ষ দেখাবে। একবার বাছলে এই ফোনে মনে থাকবে।'), q, list));
+    }
+    var all = h('details', { class: 'rdd' }, h('summary', null, h('span', null, 'সবার সব ম্যাচ'), h('small', null, 'দেখতে ট্যাপ করুন')));
+    all.open = !!soloOpen[t.id]; all.addEventListener('toggle', function () { soloOpen[t.id] = all.open; });
+    var order = function (x, y) { return (doneM(x) ? 1 : 0) - (doneM(y) ? 1 : 0) || (x.ts || 0) - (y.ts || 0); };
+    ms.filter(function (m) { return m.stage !== 'league'; }).sort(function (a, b) { return ordOf(a) - ordOf(b) || a.rd - b.rd; }).forEach(function (m) { all.append(h('div', { class: 'note', style: 'margin-top:10px' }, stageLabel(m)), ticket(t, m)); });
+    (t.fmt === 'grp' ? GRPS : ['']).forEach(function (g) {
+      var l = ms.filter(function (m) { return m.stage === 'league' && (!g || m.grp === g); }).sort(order); if (!l.length) return;
+      if (g) all.append(h('div', { class: 'rdh' }, 'গ্রুপ ' + g));
+      l.forEach(function (m) { all.append(ticket(t, m)); });
+    });
+    w.append(all);
+    return w;
+  }
   var rdOpen = {};
   function fixturesSub(t, ms) {
     var w = h('div'); if (!ms.length) return h('div', { class: 'empty' }, 'ফিক্সচার এখনো তৈরি হয়নি');
+    if (t.type === 'solo') return soloFixtures(t, ms);
     if (t.fmt === 'grp') { var gf = S.gf || 'ALL', fsg = h('div', { class: 'seg', role: 'group', style: 'margin-bottom:8px' }); ['ALL'].concat(GRPS).forEach(function (g) { fsg.append(h('button', { type: 'button', 'aria-pressed': gf === g ? 'true' : 'false', onclick: function () { S.gf = g; draw(); } }, g === 'ALL' ? 'সব' : 'গ্রুপ ' + g)); }); w.append(fsg); ms = ms.filter(function (m) { return m.stage !== 'league' || gf === 'ALL' || m.grp === gf; }); }
     var ko = ms.filter(function (m) { return m.stage !== 'league'; }).sort(function (a, b) { var o = { r16: -2, qf: -1, sf: 0, q1: 0, el: 1, third: 1, q2: 2, final: 3 }; return o[a.stage] - o[b.stage] || a.rd - b.rd; });
     if (ko.length) { w.append(h('div', { class: 'rdh' }, 'নকআউট')); ko.forEach(function (m) { w.append(h('div', null, h('div', { class: 'note', style: 'margin:8px 0 -4px' }, stageLabel(m)), ticket(t, m))); }); }
@@ -2679,9 +2734,9 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     paint();
     return { bar: bar, shotWrap: shotWrap, manWrap: manWrap, manual: function () { return mode === 'manual'; }, mg: function () { return mg.value === '' ? null : +mg.value; }, og: function () { return og.value === '' ? null : +og.value; } };
   }
-  function openSubmit(t, m) {
+  function openSubmit(t, m, side) {
     if (doneM(m)) { toast('এই ম্যাচ শেষ হয়ে গেছে'); return; }
-    if (t.type === 'auction') openAuctionSubmit(t, m); else openSoloSubmit(t, m);
+    if (t.type === 'auction') openAuctionSubmit(t, m); else openSoloSubmit(t, m, side);
   }
   function openAuctionSubmit(t, m) {
     var A = pname(t, m.a), B = pname(t, m.b), pm = partMap(t), team = 'a', me = '', op = '', sd = '', busy = false, area = h('div'), prev = h('div', { class: 'card', style: 'margin-top:12px' });
@@ -2730,8 +2785,8 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     } }, 'রেজাল্ট জমা দিন');
     openSheet(h('div', null, xbtn(), h('h3', null, 'আপনার গেমের রেজাল্ট'), h('div', { class: 'note' }, stageLabel(m) + ' · ' + A + ' vs ' + B), area, K.bar, K.shotWrap, K.manWrap, h('div', { class: 'rdh' }, 'রেজাল্ট ও রেটিং'), prev, h('p', { class: 'note', style: 'margin-top:8px' }, 'জমা দিলেই টেবিলে অটো যোগ হবে। ভুল হলে অ্যাডমিনকে জানান, সে ঠিক করে দেবে।'), go));
   }
-  function openSoloSubmit(t, m) {
-    var A = pname(t, m.a), B = pname(t, m.b), ko = m.stage !== 'league', me = 'a', sd = '', pw = '', busy = false, pen = h('div', { class: 'chips', style: 'margin-top:8px' }), sideBox = h('div');
+  function openSoloSubmit(t, m, side) {
+    var A = pname(t, m.a), B = pname(t, m.b), ko = m.stage !== 'league', me = side || 'a', sd = '', pw = '', busy = false, pen = h('div', { class: 'chips', style: 'margin-top:8px' }), sideBox = h('div');
     var R = shotForm(function () { paintSide(); penDraw(); }), K = modeKit([R.el, sideBox], function () { penDraw(); });
     function paintSide() { var v = R.val(); sideBox.replaceChildren(h('div', { class: 'rdh' }, 'স্ক্রিনশটে আপনি কোন পাশে?')); var c = h('div', { class: 'chips', style: 'margin-top:8px' }); [['l', v.ln || 'বাম পাশ'], ['r', v.rn || 'ডান পাশ']].forEach(function (x) { c.append(h('button', { type: 'button', class: 'cp' + (sd === x[0] ? ' on' : ''), onclick: function () { sd = x[0]; paintSide(); } }, x[1])); }); sideBox.append(c); }
     function scores() { if (K.manual()) { if (K.mg() == null || K.og() == null) return null; return me === 'a' ? { a: K.mg(), b: K.og() } : { a: K.og(), b: K.mg() }; } var v = R.val(); if (v.ls == null || v.rs == null || !sd) return null; var mine = sd === 'l' ? v.ls : v.rs, th = sd === 'l' ? v.rs : v.ls; return me === 'a' ? { a: mine, b: th } : { a: th, b: mine }; }
