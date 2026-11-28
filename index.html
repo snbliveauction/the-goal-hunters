@@ -518,6 +518,10 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
 .hero.hn2 .btn{padding:11px 20px;min-height:44px;font-size:16px}
 .hero.hn2 .hset{margin-top:8px}
 .hero.hn2 .cd{margin-top:8px}
+.cmw{position:relative}
+.cm.cma{-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);mask-image:linear-gradient(90deg,transparent 0,#000 6%,#000 94%,transparent 100%);padding-left:10px;padding-right:10px}
+.cm.cma .cmc{transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s}
+.cm.cma .cmc:active{transform:scale(.97)}
 </style>
 </head>
 <body>
@@ -2090,8 +2094,19 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       h('b', null, c.name), h('small', null, c.role || ''));
   }
   function committeeStrip() {
-    var strip = h('div', { class: 'cm' }); S.committee.forEach(function (c) { strip.append(committeeCard(c)); });
-    return h('div', null, h('div', { class: 'sec' }, h('h2', null, 'পরিচালনা কমিটি'), h('button', { class: 'lnk', onclick: function () { S.tab = 'more'; S.more = 'committee'; window.scrollTo(0, 0); draw(); } }, 'সব দেখুন ›')), strip);
+    var strip = h('div', { class: 'cm cma' }), list = S.committee.slice(), auto = list.length > 2 && !reduceMo;
+    list.forEach(function (c) { strip.append(committeeCard(c)); });
+    if (auto) list.forEach(function (c) { var k = committeeCard(c); k.setAttribute('aria-hidden', 'true'); strip.append(k); });
+    if (auto) {
+      var pause = 0, iv = setInterval(function () {
+        if (!strip.isConnected) { clearInterval(iv); return; } if (Date.now() < pause || document.hidden) return;
+        var w = strip.children[0].offsetWidth + 12, half = w * list.length;
+        if (strip.scrollLeft >= half - 2) { strip.style.scrollSnapType = 'none'; strip.scrollLeft -= half; strip.style.scrollSnapType = ''; }
+        strip.scrollBy({ left: w, behavior: 'smooth' });
+      }, 2600);
+      ['touchstart', 'pointerdown', 'wheel'].forEach(function (ev) { strip.addEventListener(ev, function () { pause = Date.now() + 7000; }, { passive: true }); });
+    }
+    return h('div', null, h('div', { class: 'sec' }, h('h2', null, 'পরিচালনা কমিটি'), h('button', { class: 'lnk', onclick: function () { S.tab = 'more'; S.more = 'committee'; window.scrollTo(0, 0); draw(); } }, 'সব দেখুন ›')), h('div', { class: 'cmw' }, strip));
   }
   function committeeView() {
     var w = h('div', { class: 'wrap' }, backBtn(), h('div', { class: 'sec' }, h('h2', null, 'পরিচালনা কমিটি')));
