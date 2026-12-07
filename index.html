@@ -2350,11 +2350,14 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var list = S.regs || [], pend = list.filter(function (r) { return r.st === 'pending'; }), cf = list.filter(function (r) { return r.st === 'confirmed'; }), rj = list.filter(function (r) { return r.st === 'rejected'; }), w = h('div');
     w.append(h('div', { class: 'sec' }, h('h2', null, '📝 রেজিস্ট্রেশন'), h('small', null, regTitle() + ' · ' + (regOpen() ? 'চালু' : 'বন্ধ'))));
     w.append(h('div', { class: 'row', style: 'gap:8px;margin:8px 0' }, h('button', { class: 'btn' + (regOpen() ? ' alt' : ''), style: 'flex:1', onclick: function () { db.collection('settings').doc('site').set({ regOpen: !regOpen() }, { merge: true }).then(function () { toast(regOpen() ? 'রেজিস্ট্রেশন চালু হয়েছে ✅' : 'রেজিস্ট্রেশন বন্ধ'); }).catch(wfail); } }, regOpen() ? '⏸ বন্ধ করুন' : '▶ রেজিস্ট্রেশন চালু করুন'), h('button', { class: 'btn ghost', onclick: openRegSettings }, '⚙ সেটিং')));
-    w.append(h('div', { class: 'stats' }, h('div', { class: 'stat' }, h('b', null, pend.length), h('span', null, 'যাচাইয়ের অপেক্ষায়')), h('div', { class: 'stat' }, h('b', null, cf.length), h('span', null, 'কনফার্ম')), h('div', { class: 'stat' }, h('b', null, rj.length), h('span', null, 'বাতিল'))));
+    var tab = S.regTab || 'pending';
+    function stt(k, n, lb) { var on = tab === k; return h('button', { type: 'button', class: 'stat', style: 'cursor:pointer;font:inherit;color:inherit;' + (on ? 'outline:3px solid #E3A93A;outline-offset:-3px' : ''), onclick: function () { S.regTab = k; draw(); } }, h('b', null, n), h('span', null, lb)); }
+    w.append(h('div', { class: 'stats' }, stt('pending', pend.length, 'যাচাইয়ের অপেক্ষায়'), stt('confirmed', cf.length, 'কনফার্ম'), stt('rejected', rj.length, 'বাতিল')));
     function item(r) { return h('button', { class: 'mr', onclick: function () { openRegReview(r); } }, crest({ n: r.name, logo: r.photo }, 44), h('div', { style: 'flex:1;text-align:left;margin-left:10px;min-width:0' }, h('b', null, r.name), h('small', null, (r.club || 'FB') + ' · ' + (r.gid || '') + ' · TRX ' + (r.trx || ''))), h('span', { class: 'chip ' + (r.st === 'confirmed' ? 'nv' : r.st === 'rejected' ? 'rd' : 'gd') }, r.st === 'confirmed' ? 'কনফার্ম' : r.st === 'rejected' ? 'বাতিল' : 'অপেক্ষায়')); }
     if (!list.length) w.append(h('div', { class: 'empty' }, 'এখনো কেউ রেজিস্ট্রেশন করেনি'));
-    pend.forEach(function (r) { w.append(item(r)); });
-    if (cf.length + rj.length) { var dt = h('details', { class: 'xd' }, h('summary', null, 'কনফার্ম / বাতিল (' + (cf.length + rj.length) + ')')); cf.concat(rj).forEach(function (r) { dt.append(item(r)); }); w.append(dt); }
+    var shown = tab === 'confirmed' ? cf : tab === 'rejected' ? rj : pend;
+    if (list.length) { w.append(h('div', { class: 'note', style: 'margin:6px 2px' }, (tab === 'confirmed' ? 'কনফার্ম করা' : tab === 'rejected' ? 'বাতিল করা' : 'যাচাইয়ের অপেক্ষায় থাকা') + ' রেজিস্ট্রেশন (' + shown.length + ')')); if (!shown.length) w.append(h('div', { class: 'empty' }, 'এই তালিকায় কেউ নেই')); }
+    shown.forEach(function (r) { w.append(item(r)); });
     return w;
   }
 
