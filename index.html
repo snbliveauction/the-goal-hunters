@@ -1123,7 +1123,8 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var w = h('div', { class: 'wrap' }), T = TYPES[type], t = curTour(type), list = toursOf(type);
     w.append(secTitle(T.ico + ' ' + T.label, T.bn));
     if (S.canWrite) w.append(h('button', { class: 'btn sm', onclick: function () { openCreate(type); } }, '＋ নতুন ' + T.label + ' টুর্নামেন্ট'));
-    if (!t) { w.append(h('div', { class: 'empty', style: 'margin-top:12px' }, S.ready.tours ? T.label + ' টুর্নামেন্টের আয়োজন শীঘ্রই। চোখ রাখুন!' : 'লোড হচ্ছে…')); if (type === 'auction') { w.append(h('div', { class: 'rdh' }, '📜 অকশন রুলস'), rulesView()); } return w; }
+    if (type === 'auction') { var rcb = regAuctionCard(); if (rcb) w.append(rcb); }
+    if (!t) { w.append(h('div', { class: 'empty', style: 'margin-top:12px' }, S.ready.tours ? T.label + ' টুর্নামেন্টের আয়োজন শীঘ্রই। চোখ রাখুন!' : 'লোড হচ্ছে…')); return w; }
     var ms = S.mt[type];
     if (list.length > 1) {
       var sel = h('select', { 'aria-label': 'টুর্নামেন্ট বাছুন', style: 'margin-top:10px' }); list.forEach(function (x) { sel.append(h('option', { value: x.id, selected: x.id === t.id }, x.name + (x.season ? ' · ' + x.season : ''))); });
@@ -1134,7 +1135,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       prog.total ? h('div', { class: 'note', style: 'margin-top:8px' }, (t.fmt === 'grp' ? 'গ্রুপ পর্ব: ' : 'লীগ: ') + prog.done + '/' + prog.total + ' ম্যাচ শেষ') : null));
     if (t.status === 'done' && t.champ) { var cb = h('div', { class: 'champ', style: 'margin-top:12px' }, h('small', null, 'CHAMPIONS'), h('h3', null, t.champ.n), t.runner ? h('div', { style: 'margin-top:6px;color:#D3DDF5' }, '🥈 ' + t.runner.n + (t.third ? '   🥉 ' + t.third.n : '')) : null, h('button', { class: 'btn alt sm', style: 'margin-top:12px', onclick: function () { openChampCard(S.champs.filter(function (c) { return c.tid === t.id; })[0] || { name: t.name, type: t.type, season: t.season, champ: t.champ, runner: t.runner, third: t.third }); } }, '⬇ চ্যাম্পিয়ন কার্ড')); w.append(cb); }
     if (type === 'auction') { var sl = motmSlider(t, ms); if (sl) w.append(sl); } else clearInterval(motmTimer);
-    var subs = [['table', 'টেবিল'], ['fixtures', 'ম্যাচ'], ['ko', 'নকআউট'], ['stats', 'স্ট্যাটস'], ['parts', type === 'solo' ? 'প্লেয়ার' : 'স্কোয়াড']]; if (type === 'auction') { subs.splice(4, 0, ['stars', '⭐ Dream XI']); subs.push(['rules', '📜 অকশন রুলস']); } if (S.canWrite) subs.push(['manage', '⚙ ম্যানেজ']);
+    var subs = [['table', 'টেবিল'], ['fixtures', 'ম্যাচ'], ['ko', 'নকআউট'], ['stats', 'স্ট্যাটস'], ['parts', type === 'solo' ? 'প্লেয়ার' : 'স্কোয়াড']]; if (type === 'auction') { subs.splice(4, 0, ['stars', '⭐ Dream XI']); } if (S.canWrite) subs.push(['manage', '⚙ ম্যানেজ']);
     if (type === 'solo') { subs.splice(1, 1); subs.unshift(['fixtures', '⚽ আমার ম্যাচ']); }
     var sub = S.sub[type]; if (!subs.some(function (s) { return s[0] === sub; })) sub = S.sub[type] = 'table';
     var seg = h('div', { class: 'seg', role: 'group' }); subs.forEach(function (s) { seg.append(h('button', { type: 'button', 'aria-pressed': sub === s[0] ? 'true' : 'false', onclick: function () { S.sub[type] = s[0]; draw(); } }, s[1])); }); w.append(seg);
@@ -2183,6 +2184,13 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     if (!regOpen()) return null;
     return h('div', { class: 'inst' }, h('img', { src: 'apple-touch-icon.png', alt: '' }), h('div', null, h('b', null, '📝 ' + regTitle()), h('small', null, 'রেজিস্ট্রেশন চলছে — এখনই নাম লেখান')), h('button', { class: 'btn', onclick: openRegister }, 'রেজিস্ট্রেশন'));
   }
+  function regAuctionCard() {
+    var open = regOpen(); if (!open && !S.canWrite) return null;
+    var sv = regSaved();
+    var c = h('div', { class: 'inst', style: 'flex-wrap:wrap;margin:12px 0' }, h('img', { src: 'apple-touch-icon.png', alt: '' }), h('div', null, h('b', null, '📝 ' + regTitle()), h('small', null, open ? 'রেজিস্ট্রেশন চলছে — এখনই নাম লেখান' : 'রেজিস্ট্রেশন এখন বন্ধ (শুধু অ্যাডমিন দেখছেন)')), h('button', { class: 'btn', onclick: openRegister }, 'রেজিস্ট্রেশন'));
+    if (sv) c.append(h('button', { class: 'btn alt sm', style: 'width:100%;margin-top:4px', onclick: function () { openRegCard(sv, false); } }, '🪪 আমার জমা দেওয়া কার্ড দেখুন'));
+    return c;
+  }
   async function drawRegCard(d) {
     var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d'), M = W / 2;
     var D = 'Oswald,"Hind Siliguri","Noto Sans Bengali","Arial Narrow",sans-serif', B = '"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif';
@@ -2241,7 +2249,14 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       var d = { name: n, club: cl, fb: f ? fbUrl(f) : '', gid: u, dev: dv, trx: tr, photo: photo, code: 'TGH-' + Date.now().toString(36).toUpperCase().slice(-5) + String(Math.floor(Math.random() * 90 + 10)), title: regTitle(), st: 'pending', ts: Date.now() };
       go.disabled = true;
       try { await db.collection('registrations').doc(regSlug() + '_' + key).set(d); try { localStorage.setItem('tgh_reg_' + regSlug(), JSON.stringify(d)); } catch (e) { /* ignore */ } closeSheet(); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); openRegCard(d, true); }
-      catch (e) { go.disabled = false; console.error(e); toast(e && e.code === 'permission-denied' ? 'জমা হয়নি: এই User ID দিয়ে আগেই রেজিস্ট্রেশন হয়েছে, অথবা রেজিস্ট্রেশন বন্ধ। অ্যাডমিনকে জানান।' : 'জমা হয়নি, ইন্টারনেট দেখে আবার চেষ্টা করুন'); }
+      catch (e) {
+        go.disabled = false; console.error(e);
+        if (e && e.code === 'permission-denied') {
+          var sv0 = regSaved();
+          if (sv0 && regClean(sv0.gid) === key) { closeSheet(); toast('এই User ID দিয়ে আগেই রেজিস্ট্রেশন হয়েছে, আপনার কার্ড দেখানো হচ্ছে'); openRegCard(sv0, false); }
+          else toast('জমা হয়নি (permission-denied)। হয় এই User ID আগেই জমা হয়েছে, নয়তো অ্যাডমিনকে Firestore rules ঠিক করতে বলুন।');
+        } else toast('জমা হয়নি (' + ((e && (e.code || e.message)) || 'error') + ')। ইন্টারনেট দেখে আবার চেষ্টা করুন');
+      }
     } }, '✅ রেজিস্ট্রেশন জমা দিন');
     var sv = regSaved(), info = S.settings && S.settings.regInfo;
     openSheet(h('div', null, xbtn(), h('h3', null, '📝 রেজিস্ট্রেশন'), h('div', { class: 'note' }, regTitle()),
@@ -2537,7 +2552,6 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var pend = S.canWrite ? (S.regs || []).filter(function (r) { return r.st === 'pending'; }).length : 0, w = h('div', { class: 'wrap' }, h('div', { class: 'sec' }, h('h2', null, 'আরও')), h('div', { class: 'mg' }));
     var g = w.lastChild;
     function row(ico, t1, t2, fn, bd) { g.append(h('button', { class: 'mr', onclick: fn }, h('i', null, ico), h('div', { style: 'flex:1' }, h('b', null, t1, bd ? h('span', { class: 'bdg' }, bd) : null), h('small', null, t2)), h('span', null, '›'))); }
-    if (regOpen()) row('📝', 'প্লেয়ার রেজিস্ট্রেশন', regTitle() + ' — এখনই নাম লেখান', openRegister);
     row('📜', 'অকশন রুলস', 'টুর্নামেন্টের সব নিয়ম এক জায়গায়', function () { S.more = 'rules'; draw(); });
     row('👥', 'পরিচালনা কমিটি', 'যারা আমাদের গ্রুপ চালান', function () { S.more = 'committee'; draw(); });
     if (!isStandalone()) row('📲', 'অ্যাপ ইনস্টল করুন', 'হোম স্ক্রিনে শর্টকাট', function () { S.more = 'install'; draw(); });
