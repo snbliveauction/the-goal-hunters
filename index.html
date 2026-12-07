@@ -2292,15 +2292,15 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       if (!dv) { toast('ডিভাইসের নাম দিন'); return; }
       if (!regTrxOk(tr)) { toast('সঠিক Transaction ID দিন (৮–৩০ অক্ষর, ইংরেজি অক্ষর/সংখ্যা, অন্তত ১টি সংখ্যা)'); return; }
       if (!photo) { toast('আপনার ছবি দিন'); return; }
-      var d = { name: n, club: cl, fb: f ? fbUrl(f) : '', gid: u, dev: dv, trx: regTrxNorm(tr), rid: regSlug() + '_' + key, photo: photo, code: 'TGH-' + Date.now().toString(36).toUpperCase().slice(-5) + String(Math.floor(Math.random() * 90 + 10)), title: regTitle(), st: 'pending', ts: Date.now() };
+      var d = { name: n, club: cl, fb: f ? fbUrl(f) : '', gid: u, dev: dv, trx: regTrxNorm(tr), photo: photo, code: 'TGH-' + Date.now().toString(36).toUpperCase().slice(-5) + String(Math.floor(Math.random() * 90 + 10)), title: regTitle(), st: 'pending', ts: Date.now() };
       go.disabled = true;
-      try { await db.collection('registrations').doc(regSlug() + '_' + key).set(d); try { localStorage.setItem('tgh_reg_' + regSlug(), JSON.stringify(d)); } catch (e) { /* ignore */ } closeSheet(); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); openRegCard(d, true); }
+      try { var bt = db.batch(); bt.set(db.collection('registrations').doc(regSlug() + '_' + key), d); bt.set(db.collection('regTrx').doc(d.trx), { rid: regSlug() + '_' + key, ts: Date.now() }); await bt.commit(); try { localStorage.setItem('tgh_reg_' + regSlug(), JSON.stringify(d)); } catch (e) { /* ignore */ } closeSheet(); toast('রেজিস্ট্রেশন জমা হয়েছে ✅'); openRegCard(d, true); }
       catch (e) {
         go.disabled = false; console.error(e);
         if (e && e.code === 'permission-denied') {
           var sv0 = regSaved();
           if (sv0 && regClean(sv0.gid) === key) { closeSheet(); toast('এই User ID দিয়ে আগেই রেজিস্ট্রেশন হয়েছে, আপনার কার্ড দেখানো হচ্ছে'); openRegCard(sv0, false); }
-          else toast('জমা হয়নি (permission-denied)। হয় এই User ID আগেই জমা হয়েছে, নয়তো অ্যাডমিনকে Firestore rules ঠিক করতে বলুন।');
+          else toast('জমা হয়নি। হয় এই User ID বা এই Transaction ID আগেই ব্যবহার হয়েছে, নয়তো রেজিস্ট্রেশন বন্ধ আছে।');
         } else toast('জমা হয়নি (' + ((e && (e.code || e.message)) || 'error') + ')। ইন্টারনেট দেখে আবার চেষ্টা করুন');
       }
     } }, '✅ রেজিস্ট্রেশন জমা দিন');
@@ -2334,7 +2334,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     function upd() { if (done) return; if (ck.every(function (k) { return k.c.checked; })) okb.removeAttribute('disabled'); else okb.setAttribute('disabled', ''); }
     var tn0 = regTrxNorm(r.trx), dupR = (S.regs || []).filter(function (z) { return z.id !== r.id && z.st !== 'rejected' && regTrxNorm(z.trx) === tn0; })[0], warn = done ? null : !regTrxOk(r.trx) ? h('div', { class: 'note', style: 'color:#c0392b;font-weight:700;margin-top:8px' }, '⚠ Transaction ID সঠিক নয় — কনফার্ম করা যাবে না') : dupR ? h('div', { class: 'note', style: 'color:#c0392b;font-weight:700;margin-top:8px' }, '⚠ এই Transaction ID আগেই ব্যবহার হয়েছে (' + (dupR.name || '') + ') — কনফার্ম করা যাবে না') : null;
     var rej = h('button', { class: 'btn ghost', style: 'width:100%;margin-top:8px', onclick: async function () { if (!confirm('এই রেজিস্ট্রেশন বাতিল করবেন?')) return; try { await db.collection('registrations').doc(r.id).set({ st: 'rejected', rts: Date.now() }, { merge: true }); regPub(r.id, 'rejected'); toast('বাতিল করা হয়েছে'); closeSheet(); } catch (e) { wfail(e); } } }, '✕ বাতিল করুন');
-    var del = h('button', { class: 'btn warn sm', style: 'margin-top:8px', onclick: async function () { if (!confirm('রেজিস্ট্রেশনটা চিরতরে মুছবেন? (প্লেয়ার্সে যোগ হওয়া প্রোফাইল থাকবে। এই User ID আবার রেজিস্ট্রেশন করতে পারবে)')) return; try { await db.collection('registrations').doc(r.id).delete(); try { db.collection('regStatus').doc(r.id).delete().catch(function () {}); } catch (e) { /* ignore */ } toast('মুছে ফেলা হয়েছে'); closeSheet(); } catch (e) { wfail(e); } } }, '🗑 মুছুন');
+    var del = h('button', { class: 'btn warn sm', style: 'margin-top:8px', onclick: async function () { if (!confirm('রেজিস্ট্রেশনটা চিরতরে মুছবেন? (প্লেয়ার্সে যোগ হওয়া প্রোফাইল থাকবে। এই User ID আবার রেজিস্ট্রেশন করতে পারবে)')) return; try { await db.collection('registrations').doc(r.id).delete(); try { db.collection('regStatus').doc(r.id).delete().catch(function () {}); db.collection('regTrx').doc(regTrxNorm(r.trx)).delete().catch(function () {}); } catch (e) { /* ignore */ } toast('মুছে ফেলা হয়েছে'); closeSheet(); } catch (e) { wfail(e); } } }, '🗑 মুছুন');
     openSheet(h('div', null, xbtn(), h('h3', null, done ? '✅ কনফার্ম হয়েছে' : r.st === 'rejected' ? '✕ বাতিল' : '🔎 রেজিস্ট্রেশন যাচাই'), h('div', { class: 'note' }, (r.code || '') + ' · ' + fmtDate(r.ts)), warn,
       r.photo ? h('img', { class: 'pv', src: r.photo, alt: '', style: 'max-height:260px;object-fit:cover;margin-top:8px;border-radius:16px' }) : null,
       field('নাম', name), field('ক্লাব', club), field('Facebook লিংক', fb), field('ইউজার আইডি', gid), field('ডিভাইস', dev), field('Transaction ID', trx),
