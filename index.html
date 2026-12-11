@@ -2040,15 +2040,15 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
       var grp = type === 'solo' && fmtSel.value === 'grp';
       if (grp && names.length < 16) { toast('গ্রুপ ফরম্যাটে কমপক্ষে ১৬ জন লাগবে (আদর্শ ৩৬)'); return; }
       if (grp && names.length !== 36 && !confirm('আদর্শ ৩৬ জন (৪×৯), আপনি দিয়েছেন ' + names.length + ' জন। তবুও তৈরি করবেন?')) return;
-      if (names.length < 3) { toast('কমপক্ষে ৩টা ' + (type === 'solo' ? 'প্লেয়ার' : 'টিম') + ' দিন'); return; }
+      if (type !== 'auction' && names.length < 3) { toast('কমপক্ষে ৩টা ' + (type === 'solo' ? 'প্লেয়ার' : 'টিম') + ' দিন'); return; }
       var parts = names.map(function (x) { return { id: uid(), n: x, sq: [] }; }), id = type + '_' + Date.now().toString(36);
       go.disabled = true;
-      try { await db.collection('tournaments').doc(id).set({ type: type, name: n, season: String(season.value || ''), double: !grp && dbl.value === '1', ko: grp ? 'grp' : ko.value, fmt: grp ? 'grp' : 'league', third: !grp && ko.value === 'sf' && third.checked, status: 'setup', parts: parts, ts: Date.now() }); S.tid[type] = id; S.sub[type] = 'manage'; syncMatchListeners(); closeSheet(); toast('তৈরি হয়েছে ✅ এবার ম্যানেজ থেকে ফিক্সচার বানান'); }
+      try { await db.collection('tournaments').doc(id).set({ type: type, name: n, season: String(season.value || ''), double: !grp && dbl.value === '1', ko: grp ? 'grp' : ko.value, fmt: grp ? 'grp' : 'league', third: !grp && ko.value === 'sf' && third.checked, status: 'setup', parts: parts, ts: Date.now() }); S.tid[type] = id; S.sub[type] = 'manage'; syncMatchListeners(); closeSheet(); toast(type === 'auction' ? 'তৈরি হয়েছে ✅ এবার ম্যানেজ থেকে টিম যোগ করুন' : 'তৈরি হয়েছে ✅ এবার ম্যানেজ থেকে ফিক্সচার বানান'); }
       catch (e) { go.disabled = false; wfail(e); }
     } }, 'তৈরি করুন');
     openSheet(h('div', null, xbtn(), h('h3', null, 'নতুন ' + T.label + ' টুর্নামেন্ট'), field('নাম', name), field('মৌসুম', season), type === 'solo' ? field('ফরম্যাট', fmtSel) : null, fD, fK, fT,
-      type === 'solo' ? field('ক্লাবের প্লেয়ার বাছুন', chips) : null, field(type === 'solo' ? 'বাইরের (গেস্ট) প্লেয়ার' : 'টিমের নাম', extra),
-      type === 'auction' ? h('p', { class: 'note' }, 'টিম তৈরির পর ম্যানেজ থেকে প্রতিটা টিমের স্কোয়াড বসান।') : null, go));
+      type === 'solo' ? field('ক্লাবের প্লেয়ার বাছুন', chips) : null, type === 'solo' ? field('বাইরের (গেস্ট) প্লেয়ার', extra) : null,
+      type === 'auction' ? h('p', { class: 'note' }, 'টুর্নামেন্ট তৈরির পর ম্যানেজ থেকে টিম যোগ করুন ও প্রতিটা টিমের স্কোয়াড বসান।') : null, go));
   }
 
   /* ---- participants ---- */
