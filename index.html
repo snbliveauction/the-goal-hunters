@@ -1134,6 +1134,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     w.append(h('div', { class: 'card', style: 'margin-top:12px' }, h('div', { class: 'row', style: 'justify-content:space-between' }, h('div', null, h('div', { class: 'd', style: 'font-size:22px;color:var(--navy)' }, t.name), h('div', { class: 'note' }, (t.season || '') + ' · ' + (t.parts || []).length + (type === 'solo' ? ' জন' : ' টিম') + ' · ' + (t.fmt === 'grp' ? '৪ গ্রুপ · সিঙ্গেল লেগ' : t.double ? 'ডাবল লীগ' : 'সিঙ্গেল লীগ') + ' · ' + ({ page: 'প্লে-অফ (টপ ৪)', sf: 'সেমি + ফাইনাল', final: 'সরাসরি ফাইনাল', none: 'লীগ চ্যাম্পিয়ন', grp: 'টপ ৪ → রাউন্ড অব ১৬' }[t.ko] || ''))), statusChip(t)),
       prog.total ? h('div', { class: 'note', style: 'margin-top:8px' }, (t.fmt === 'grp' ? 'গ্রুপ পর্ব: ' : 'লীগ: ') + prog.done + '/' + prog.total + ' ম্যাচ শেষ') : null));
     if (t.status === 'done' && t.champ) { var cb = h('div', { class: 'champ', style: 'margin-top:12px' }, h('small', null, 'CHAMPIONS'), h('h3', null, t.champ.n), t.runner ? h('div', { style: 'margin-top:6px;color:#D3DDF5' }, '🥈 ' + t.runner.n + (t.third ? '   🥉 ' + t.third.n : '')) : null, h('button', { class: 'btn alt sm', style: 'margin-top:12px', onclick: function () { openChampCard(S.champs.filter(function (c) { return c.tid === t.id; })[0] || { name: t.name, type: t.type, season: t.season, champ: t.champ, runner: t.runner, third: t.third }); } }, '⬇ চ্যাম্পিয়ন কার্ড')); w.append(cb); }
+    if (type === 'auction') w.append(h('button', { class: 'btn', style: 'width:100%;margin-top:10px', onclick: function () { arenaPoster(t); } }, '📣 অকশন পোস্টার বানান'));
     if (type === 'auction') { var sl = motmSlider(t, ms); if (sl) w.append(sl); } else clearInterval(motmTimer);
     var subs = [['table', 'টেবিল'], ['fixtures', 'ম্যাচ'], ['ko', 'নকআউট'], ['stats', 'স্ট্যাটস'], ['parts', type === 'solo' ? 'প্লেয়ার' : 'স্কোয়াড']]; if (type === 'auction') { subs.splice(4, 0, ['stars', '⭐ Dream XI']); } if (S.canWrite) subs.push(['manage', '⚙ ম্যানেজ']);
     if (type === 'solo') { subs.splice(1, 1); subs.unshift(['fixtures', '⚽ আমার ম্যাচ']); }
@@ -1141,6 +1142,74 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     var seg = h('div', { class: 'seg', role: 'group' }); subs.forEach(function (s) { seg.append(h('button', { type: 'button', 'aria-pressed': sub === s[0] ? 'true' : 'false', onclick: function () { S.sub[type] = s[0]; draw(); } }, s[1])); }); w.append(seg);
     var body = { table: tableSub, fixtures: fixturesSub, ko: koSub, stats: statsSub, stars: starsSub, parts: partsSub, rules: rulesView, manage: manageSub }[sub](t, ms, type);
     w.append(body); return w;
+  }
+
+
+  /* ---- auction arena poster ---- */
+  function apImg(src) { return new Promise(function (ok) { if (!src) return ok(null); var i = new Image(); if (!/^data:/.test(src)) i.crossOrigin = 'anonymous'; i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = src; }); }
+  async function arenaPoster(t) {
+    var teams = t.parts || []; if (!teams.length) { toast('আগে টিম যোগ করুন'); return; }
+    var W = 1500, H = 1340, cx = 750, cy = 660, N = teams.length;
+    var c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
+    var F = '"Arial Black", Impact, system-ui, sans-serif';
+    var logos = await Promise.all(teams.map(function (p) { return apImg(p.logo); })), gl = await apImg(GH_LOGO);
+    function grad(y0, y1, a, b) { var g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, a); g.addColorStop(1, b); return g; }
+    function oval(px, py, rx, ry) { x.beginPath(); x.ellipse(px, py, rx, ry, 0, 0, 7); }
+    function text(s, px, py, size, max, col) { x.font = '900 ' + size + 'px ' + F; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = col; x.fillText(s, px, py, max); }
+    function fit(img, px, py, w, hh) { var k = Math.min(w / img.width, hh / img.height); x.drawImage(img, px - img.width * k / 2, py - img.height * k / 2, img.width * k, img.height * k); }
+    x.fillStyle = grad(0, H, '#2a0b1c', '#062a38'); x.fillRect(0, 0, W, H);
+    for (var r = 9; r > 0; r--) { oval(cx, cy + 40, r * 105, r * 68); x.fillStyle = r % 2 ? '#0a3444' : '#08293a'; x.fill(); x.strokeStyle = r % 3 ? 'rgba(90,220,235,.35)' : 'rgba(255,70,100,.55)'; x.lineWidth = 3; x.stroke(); }
+    var cols = ['#e8b91c', '#2449a8', '#1d2f4d', '#7b3fc0', '#c52843', '#2f7fd0', '#e2531d', '#c3222b', '#d81b6a', '#d9342f', '#128c6e', '#0e8fa8'];
+    var items = teams.map(function (p, i) { var a = Math.PI / 2 + (i + .5) * 2 * Math.PI / N; return { i: i, p: p, cos: Math.cos(a), sin: Math.sin(a), px: cx + 610 * Math.cos(a), py: cy + (Math.sin(a) > 0 ? 450 : 380) * Math.sin(a) }; });
+    items.push({ podium: true, py: cy + 90 });
+    items.sort(function (a, b) { return a.py - b.py; });
+    var crowd = N > 10 ? 10 / N : 1;
+    function card(o) {
+      var k = (.82 + .26 * (o.sin + 1) / 2) * crowd, w = 210 * k, hh = 290 * k, col = cols[o.i % cols.length];
+      oval(o.px, o.py + 14, w * .75, 26 * k); x.fillStyle = 'rgba(0,0,0,.45)'; x.fill();
+      x.save(); x.translate(o.px, o.py); x.transform(1, -o.cos * .17, 0, 1, 0, 0);
+      x.shadowColor = col; x.shadowBlur = 45; x.fillStyle = grad(-hh, 0, col, col + 'b0'); x.fillRect(-w / 2, -hh, w, hh); x.shadowBlur = 0;
+      x.strokeStyle = 'rgba(255,255,255,.85)'; x.lineWidth = 6 * k; x.strokeRect(-w / 2, -hh, w, hh);
+      x.fillStyle = 'rgba(255,255,255,.12)'; x.beginPath(); x.moveTo(-w / 2, -hh); x.lineTo(w * .12, -hh); x.lineTo(-w / 2, -hh * .35); x.fill();
+      var img = logos[o.i];
+      if (img) fit(img, 0, -hh * .6, w * .82, hh * .56);
+      else text(String(o.p.n || '?').charAt(0).toUpperCase(), 0, -hh * .6, 100 * k, w * .8, '#fff');
+      x.shadowColor = '#000'; x.shadowBlur = 8; text(String(o.p.n || '').toUpperCase(), 0, -hh * .15, 27 * k, w * .9, '#fff');
+      x.shadowBlur = 0; x.fillStyle = grad(0, 24 * k, '#dfe9ee', '#63767f'); x.fillRect(-w * .58, 0, w * 1.16, 22 * k);
+      x.restore();
+    }
+    function drum(top, bot, rx, ry, side, cap) {
+      var g = x.createLinearGradient(cx - rx, 0, cx + rx, 0); g.addColorStop(0, '#07222c'); g.addColorStop(.35, side); g.addColorStop(1, '#061a24');
+      x.fillStyle = g; x.beginPath(); x.ellipse(cx, bot, rx, ry, 0, 0, Math.PI); x.lineTo(cx - rx, top); x.lineTo(cx + rx, top); x.closePath(); x.fill();
+      oval(cx, top, rx, ry); x.fillStyle = cap; x.fill(); x.strokeStyle = '#ff8097'; x.lineWidth = 4; x.stroke();
+    }
+    function podium() {
+      x.save(); x.translate(0, -45);
+      drum(750, 790, 285, 95, '#8e1f3c', '#6d1730');
+      drum(500, 750, 250, 82, '#1791a8', '#8e1f3c');
+      oval(cx, 500, 205, 64); x.fillStyle = '#197f92'; x.fill();
+      /* gavel */
+      x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 12;
+      oval(690, 500, 80, 28); x.fillStyle = '#7a2130'; x.fill();
+      x.translate(690, 440); x.rotate(.28);
+      x.fillStyle = grad(-12, 12, '#b9485a', '#4d0f1c'); x.fillRect(20, -11, 215, 22);
+      x.fillStyle = grad(-70, 60, '#b9485a', '#4d0f1c'); x.fillRect(-42, -68, 84, 128);
+      x.shadowColor = 'transparent'; x.fillStyle = '#4fc3cf'; x.fillRect(-46, -24, 92, 40);
+      x.restore();
+      if (gl) fit(gl, cx, 638, 110, 90);
+      text('THE GOAL HUNTERS', cx, 705, 34, 440, '#fff');
+      text('AUCTION', cx, 750, 50, 400, '#ffd65a');
+      x.restore();
+    }
+    items.forEach(function (o) { if (o.podium) podium(); else card(o); });
+    x.fillStyle = grad(1210, H, '#8e1f3c', '#3a0816'); x.fillRect(0, 1210, W, H - 1210);
+    x.fillStyle = '#ffd65a'; x.fillRect(0, 1210, W, 6);
+    text(String(t.name || 'AUCTION TOURNAMENT').toUpperCase(), cx, 1256, 58, 1400, '#fff');
+    text(N + ' টি দল  •  প্রতি দলে ১১ জন  •  লড়াই শুরু হচ্ছে!', cx, 1310, 32, 1400, '#ffd65a');
+    var url;
+    try { url = c.toDataURL('image/png'); } catch (e) { toast('কোনো লোগো লোড করা যাচ্ছে না, লোগো আবার আপলোড করুন'); return; }
+    openSheet(h('div', null, xbtn(), h('h3', null, 'অকশন পোস্টার'), h('img', { src: url, alt: 'অকশন পোস্টার', style: 'width:100%;border-radius:10px' }),
+      h('a', { class: 'btn', href: url, download: 'auction-poster.png', style: 'display:block;text-align:center;margin-top:10px' }, '⬇ ডাউনলোড')));
   }
 
   /* ---- v9: public auction rules (admin edits, everyone reads) ---- */
