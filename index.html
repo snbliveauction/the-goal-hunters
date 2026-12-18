@@ -2618,6 +2618,92 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     openSheet(h('div', null, xbtn(), h('h3', null, 'চ্যাম্পিয়ন কার্ড'), seg, img, box, share)); build();
   }
 
+
+  /* ================= Yellow Card (admin tool) ================= */
+  async function drawYellow(d) {
+    var W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; var x = cv.getContext('2d');
+    var D = 'Oswald,"Hind Siliguri","Noto Sans Bengali","Arial Narrow",sans-serif', B = '"Hind Siliguri","Noto Sans Bengali",Arial,sans-serif', SG = 'Georgia,"Noto Serif Bengali","Hind Siliguri",serif';
+    try { await Promise.all(['700 80px Oswald', '600 30px Oswald', '600 30px "Hind Siliguri"', '700 30px "Hind Siliguri"', '600 30px "Noto Serif Bengali"'].map(function (f) { return document.fonts.load(f); })); } catch (e) { /* ignore */ }
+    var logo = await loadImg('logo.webp').catch(function () { return null; });
+    function ls(v) { if ('letterSpacing' in x) x.letterSpacing = v + 'px'; }
+    function rr(X, Y, w, hh, r) { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + hh, r); x.arcTo(X + w, Y + hh, X, Y + hh, r); x.arcTo(X, Y + hh, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); }
+    function fit(str, X, Y, o) { var size = o.size; str = String(str); do { x.font = o.w + ' ' + size + 'px ' + o.f; if (x.measureText(str).width <= o.max || size <= 18) break; size -= 2; } while (true); x.fillStyle = o.c; x.textAlign = o.al || 'left'; x.fillText(str, X, Y, o.max); }
+    var g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#0c2253'); g.addColorStop(0.55, '#091a41'); g.addColorStop(1, '#06122e'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.strokeStyle = 'rgba(232,194,106,.85)'; x.lineWidth = 4; rr(26, 26, W - 52, H - 52, 30); x.stroke();
+    x.strokeStyle = 'rgba(232,194,106,.45)'; x.lineWidth = 1.5; rr(38, 38, W - 76, H - 76, 22); x.stroke();
+    /* header */
+    var lx = 300, ly = 135, lr = 65;
+    x.save(); x.beginPath(); x.arc(lx, ly, lr, 0, 7); x.clip(); x.fillStyle = '#fff'; x.fillRect(lx - lr, ly - lr, lr * 2, lr * 2); if (logo) x.drawImage(logo, lx - lr, ly - lr, lr * 2, lr * 2); x.restore();
+    x.strokeStyle = '#E8C26A'; x.lineWidth = 4; x.beginPath(); x.arc(lx, ly, lr, 0, 7); x.stroke();
+    ls(8); fit('THE GOAL HUNTERS', 392, 132, { size: 40, w: 700, f: D, c: '#E8C26A', max: 560 }); ls(6); fit('EFOOTBALL GROUP', 392, 170, { size: 26, w: 500, f: D, c: '#C9D6F2', max: 560 }); ls(0);
+    /* yellow card */
+    x.save(); x.translate(246, 470); x.rotate(-8 * Math.PI / 180);
+    x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 50; x.shadowOffsetY = 28;
+    var cg = x.createLinearGradient(-150, -210, 150, 210); cg.addColorStop(0, '#FFF48A'); cg.addColorStop(0.35, '#FFD800'); cg.addColorStop(1, '#F2A900'); x.fillStyle = cg; rr(-150, -210, 300, 420, 26); x.fill();
+    x.shadowColor = 'transparent'; x.strokeStyle = 'rgba(255,255,255,.55)'; x.lineWidth = 3; x.beginPath(); x.moveTo(-124, -208); x.lineTo(124, -208); x.stroke(); x.restore();
+    /* title */
+    ls(2); x.textAlign = 'left'; x.font = '700 128px ' + D; x.fillStyle = '#7A5200'; x.fillText('YELLOW', 444, 392, 520); x.fillText('CARD', 444, 514, 520);
+    x.fillStyle = '#FFD800'; x.fillText('YELLOW', 444, 384, 520); x.fillText('CARD', 444, 506, 520); ls(0);
+    fit('সতর্কবার্তা', 444, 588, { size: 48, w: 700, f: B, c: '#fff', max: 560 });
+    ls(3); fit(String(d.tour || 'TGH AUCTION TOURNAMENT').toUpperCase(), 444, 640, { size: 28, w: 500, f: D, c: '#E8C26A', max: 560 }); ls(0);
+    /* panel */
+    var PX = 80, PY = 708, PW = 920, PH = 424, pg = x.createLinearGradient(0, PY, 0, PY + PH); pg.addColorStop(0, 'rgba(255,255,255,.16)'); pg.addColorStop(1, 'rgba(255,255,255,.05)');
+    x.save(); x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 40; x.shadowOffsetY = 18; x.fillStyle = pg; rr(PX, PY, PW, PH, 26); x.fill(); x.restore();
+    x.strokeStyle = 'rgba(232,194,106,.6)'; x.lineWidth = 2; rr(PX, PY, PW, PH, 26); x.stroke();
+    var L = PX + 44, R = PX + PW - 44;
+    function dots(x0, x1, y) { x.save(); x.setLineDash([2, 6]); x.lineCap = 'round'; x.strokeStyle = 'rgba(255,255,255,.65)'; x.lineWidth = 3; x.beginPath(); x.moveTo(x0, y); x.lineTo(x1, y); x.stroke(); x.restore(); }
+    function row(label, val, lx0, y, x1) {
+      x.font = '700 34px ' + B; var lw = x.measureText(label).width; fit(label, lx0, y, { size: 34, w: 700, f: B, c: '#FFD800', max: 300 });
+      var vx = lx0 + lw + 18; fit(val || '', vx + 6, y - 2, { size: 34, w: 700, f: B, c: '#fff', max: x1 - vx - 12 }); dots(vx, x1, y + 12);
+    }
+    row('প্লেয়ারের নাম:', d.player, L, 790, R);
+    row('টিম:', d.team, L, 862, 570); row('তারিখ:', d.date, 610, 862, R);
+    row('ম্যাচ:', d.match, L, 934, R);
+    x.font = '700 34px ' + B; var lw2 = x.measureText('কারণ:').width; fit('কারণ:', L, 1006, { size: 34, w: 700, f: B, c: '#FFD800', max: 300 });
+    var rx = L + lw2 + 18, rw = R - rx - 12, words = String(d.reason || '').split(/\s+/).filter(Boolean), lines = [], cur = '';
+    x.font = '700 34px ' + B;
+    words.forEach(function (w) { var tst = cur ? cur + ' ' + w : w; if (x.measureText(tst).width > rw && cur) { lines.push(cur); cur = w; } else cur = tst; }); if (cur) lines.push(cur); if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] = lines[2].replace(/\s*\S*$/, '') + '…'; }
+    if (!lines.length) lines = [''];
+    lines.forEach(function (ln, i) { fit(ln, rx + 6, 1004 + i * 46, { size: 34, w: 700, f: B, c: '#fff', max: rw }); });
+    dots(rx, R, 1016 + (lines.length - 1) * 46);
+    /* admin signature (centered) */
+    var nm = String(d.admin || '').trim(), cx = W / 2;
+    if (nm) {
+      x.save(); x.translate(cx, 1202); x.rotate(-4 * Math.PI / 180); x.font = 'italic 600 58px ' + SG; var sw = x.measureText(nm).width, k = sw > 420 ? 420 / sw : 1; x.scale(k, k); x.fillStyle = '#fff'; x.textAlign = 'center'; x.fillText(nm, 0, 0); x.restore();
+      x.strokeStyle = '#E8C26A'; x.lineWidth = 3; x.lineCap = 'round'; x.beginPath(); x.moveTo(cx - 170, 1214); x.bezierCurveTo(cx - 90, 1196, cx + 20, 1194, cx + 170, 1208); x.stroke();
+    }
+    x.fillStyle = '#E8C26A'; x.fillRect(cx - 230, 1228, 460, 3);
+    fit('অ্যাডমিন স্বাক্ষর', cx, 1266, { size: 26, w: 500, f: B, c: '#C9D6F2', max: 440, al: 'center' });
+    ls(6); fit('FAIR PLAY · RESPECT · SPORTSMANSHIP', cx, 1302, { size: 20, w: 500, f: D, c: '#9FB2DC', max: 800, al: 'center' }); ls(0);
+    return new Promise(function (res, rej) { cv.toBlob(function (b) { b ? res(b) : rej(new Error('blob')); }, 'image/png'); });
+  }
+  function openYellowCard() {
+    var t = curTour('auction'), today = new Date(), pad = function (n) { return (n < 10 ? '0' : '') + n; }, adm0 = '';
+    try { adm0 = localStorage.getItem('tgh_yc_admin') || ''; } catch (e) { /* ignore */ }
+    if (!adm0 && S.user) adm0 = S.user.displayName || '';
+    var names = rosterAll().map(function (r) { return r.name; }), teams = ((t && t.parts) || []).map(function (p) { return p.n; });
+    var dl1 = h('datalist', { id: 'yc-pl' }), dl2 = h('datalist', { id: 'yc-tm' });
+    names.forEach(function (n) { dl1.append(h('option', { value: n })); }); teams.forEach(function (n) { dl2.append(h('option', { value: n })); });
+    var iP = h('input', { type: 'text', list: 'yc-pl', placeholder: 'প্লেয়ারের নাম', maxlength: '40' }), iT = h('input', { type: 'text', list: 'yc-tm', placeholder: 'টিমের নাম', maxlength: '40' }),
+      iD = h('input', { type: 'text', placeholder: 'DD-MM-YYYY', value: pad(today.getDate()) + '-' + pad(today.getMonth() + 1) + '-' + today.getFullYear(), maxlength: '12' }),
+      iM = h('input', { type: 'text', placeholder: 'যেমন: Matchday 2', maxlength: '40' }), iN = h('input', { type: 'text', placeholder: 'টুর্নামেন্টের নাম', value: t ? (t.name + (t.season && String(t.name).indexOf(t.season) < 0 ? ' ' + t.season : '')) : 'TGH Auction Tournament', maxlength: '60' }),
+      iR = h('textarea', { placeholder: 'কারণ লিখুন…', maxlength: '160', style: 'min-height:70px' }), iA = h('input', { type: 'text', placeholder: 'অ্যাডমিনের নাম (সিগনেচারে বসবে)', value: adm0, maxlength: '40' });
+    var chips = h('div', { class: 'chips', style: 'margin-top:6px' });
+    ['খারাপ ভাষা ব্যবহার করা', 'অপনেন্ট টিম ও প্লেয়ারকে অসম্মান করা', 'নির্ধারিত সময়ে ম্যাচ না খেলা', 'গ্রুপের নিয়ম ভঙ্গ করা'].forEach(function (r) { chips.append(h('button', { type: 'button', class: 'cp', onclick: function () { var v = iR.value.trim(); iR.value = v ? v.replace(/[।.]\s*$/, '') + ' এবং ' + r + '।' : r + '।'; go(); } }, r)); });
+    var img = h('img', { class: 'pv', alt: 'ইয়েলো কার্ড', style: 'margin-top:12px' }), note = h('div', { class: 'note', style: 'margin-top:6px' }, 'ফর্ম পূরণ করুন, কার্ড নিচে তৈরি হবে।'), blob = null, url = null, tm = 0, seq = 0;
+    function data() { return { player: iP.value.trim(), team: iT.value.trim(), date: iD.value.trim(), match: iM.value.trim(), tour: iN.value.trim(), reason: iR.value.trim(), admin: iA.value.trim() }; }
+    function build() { var n = ++seq; note.textContent = 'কার্ড বানানো হচ্ছে…'; drawYellow(data()).then(function (b) { if (n !== seq) return; blob = b; if (url) URL.revokeObjectURL(url); url = URL.createObjectURL(b); img.src = url; note.textContent = 'ছবিতে চেপে ধরে "Save to Photos" দিন, অথবা নিচের বাটন।'; try { localStorage.setItem('tgh_yc_admin', iA.value.trim()); } catch (e) { /* ignore */ } }).catch(function () { note.textContent = 'কার্ড বানানো যায়নি'; }); }
+    function go() { clearTimeout(tm); tm = setTimeout(build, 350); }
+    [iP, iT, iD, iM, iN, iR, iA].forEach(function (el) { el.addEventListener('input', go); });
+    iP.addEventListener('change', function () { var k = norm(iP.value), hit = null; ((t && t.parts) || []).forEach(function (p) { if ((p.sq || []).some(function (n) { return norm(n) === k; })) hit = p; }); if (hit && !iT.value.trim()) { iT.value = hit.n; go(); } });
+    var share = h('button', { class: 'btn', style: 'width:100%;margin-top:10px', onclick: async function () {
+      if (!blob) return; var nm = (iP.value.trim() || 'player').replace(/[^\w\u0980-\u09FF-]+/g, '-'), file = new File([blob], 'yellow-card-' + nm + '.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], title: 'The Goal Hunters' }); } catch (e) { /* cancelled */ } }
+      else { var a = h('a', { href: url, download: file.name }); document.body.append(a); a.click(); a.remove(); }
+    } }, '⬆ শেয়ার / সেভ');
+    openSheet(h('div', null, xbtn(), h('h3', null, '🟨 Yellow Card'), dl1, dl2, field('প্লেয়ারের নাম', iP), field('টিম', iT), h('div', { class: 'row', style: 'gap:10px;flex-wrap:nowrap' }, h('div', { style: 'flex:1' }, field('তারিখ', iD)), h('div', { style: 'flex:1' }, field('ম্যাচ', iM))), field('টুর্নামেন্ট', iN), field('কারণ', iR), chips, field('অ্যাডমিনের নাম (সিগনেচার)', iA), img, note, share)); build();
+  }
+
   /* ================= init ================= */
   function setupScreen() {
     $app.replaceChildren(h('div', { class: 'setup' }, h('img', { src: 'logo.webp', alt: '', style: 'width:90px;border-radius:50%' }), h('h1', { class: 'd', style: 'color:var(--navy);margin:10px 0' }, 'The Goal Hunters'),
@@ -2785,7 +2871,7 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     rg.forEach(function (x) { w.append(h('button', { class: 'mr', onclick: function () { openAuctionResult(x.t, x.m); } }, h('i', null, '⚽'), h('div', { style: 'flex:1;text-align:left' }, h('b', null, x.g.pa + '  ' + x.g.as + ' – ' + x.g.bs + '  ' + x.g.pb), h('small', null, pname(x.t, x.m.a) + ' vs ' + pname(x.t, x.m.b) + ' · ' + stageLabel(x.m) + ' · ' + fmtDate(x.g.ts))), h('span', null, '›'))); });
     w.append(h('div', { class: 'sec' }, h('h2', null, 'দ্রুত কাজ')), h('div', { class: 'mg' }));
     var g = w.lastChild;
-    [['📢', 'নোটিশ দিন', openNotice], ['👥', 'কমিটি সদস্য যোগ', function () { openMember(null); }], ['🧑', 'নতুন প্লেয়ার', function () { openPlayerForm(null); }], ['🪙', 'নতুন Auction টুর্নামেন্ট', function () { openCreate('auction'); }], ['🎯', 'নতুন Solo টুর্নামেন্ট', function () { openCreate('solo'); }]].forEach(function (a) { g.append(h('button', { class: 'mr', onclick: a[2] }, h('i', null, a[0]), h('div', { style: 'flex:1' }, h('b', null, a[1])), h('span', null, '›'))); });
+    [['📢', 'নোটিশ দিন', openNotice], ['🟨', 'Yellow Card বানান', openYellowCard], ['👥', 'কমিটি সদস্য যোগ', function () { openMember(null); }], ['🧑', 'নতুন প্লেয়ার', function () { openPlayerForm(null); }], ['🪙', 'নতুন Auction টুর্নামেন্ট', function () { openCreate('auction'); }], ['🎯', 'নতুন Solo টুর্নামেন্ট', function () { openCreate('solo'); }]].forEach(function (a) { g.append(h('button', { class: 'mr', onclick: a[2] }, h('i', null, a[0]), h('div', { style: 'flex:1' }, h('b', null, a[1])), h('span', null, '›'))); });
     w.append(h('div', { class: 'sec' }, h('h2', null, 'কমিটি ব্যবস্থাপনা')));
     S.committee.forEach(function (c) { w.append(h('div', { class: 'card', style: 'margin-top:8px;display:flex;align-items:center;gap:12px' }, crest({ n: c.name, logo: c.photo }, 44), h('div', { style: 'flex:1' }, h('b', null, c.name), h('div', { class: 'note' }, c.role || '')), h('button', { class: 'btn ghost sm', onclick: function () { openMember(c); } }, 'এডিট'))); });
     return w;
