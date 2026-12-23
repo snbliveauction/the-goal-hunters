@@ -1540,24 +1540,43 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     return w;
   }
   var rdOpen = {};
+  var KOT = { r16: 'রাউন্ড অব ১৬', qf: 'কোয়ার্টার-ফাইনাল', q1: 'কোয়ালিফায়ার ১ (১ম বনাম ২য়)', el: 'এলিমিনেটর (৩য় বনাম ৪র্থ)', q2: 'কোয়ালিফায়ার ২', sf: 'সেমিফাইনাল', final: 'ফাইনাল', third: 'তৃতীয় স্থান' };
+  function koGroups(ko, order, each, heads) {
+    var by = {}, out = { pend: [], done: [] };
+    ko.forEach(function (m) { (by[m.stage] = by[m.stage] || []).push(m); });
+    order.forEach(function (st) {
+      var l = by[st]; if (!l) return;
+      if (!l.every(doneM)) {
+        if (heads) out.pend.push(h('div', { class: 'rdh' }, KOT[st] || st));
+        l.slice().sort(function (a, b) { return (doneM(a) ? 1 : 0) - (doneM(b) ? 1 : 0) || a.rd - b.rd; }).forEach(function (m) { out.pend.push(each(m)); });
+        return;
+      }
+      var dt = h('details', { class: 'rdd' }, h('summary', null, h('span', null, (KOT[st] || st) + ' ✓'), h('small', null, l.length + ' ম্যাচ · দেখতে ট্যাপ করুন')));
+      dt.open = !!rdOpen['k' + st]; dt.addEventListener('toggle', function () { rdOpen['k' + st] = dt.open; });
+      l.forEach(function (m) { dt.append(each(m)); }); out.done.push(dt);
+    });
+    return out;
+  }
   function fixturesSub(t, ms) {
     var w = h('div'); if (!ms.length) return h('div', { class: 'empty' }, 'ফিক্সচার এখনো তৈরি হয়নি');
     if (t.type === 'solo') return soloFixtures(t, ms);
     if (t.fmt === 'grp') { var gf = S.gf || 'ALL', fsg = h('div', { class: 'seg', role: 'group', style: 'margin-bottom:8px' }); ['ALL'].concat(GRPS).forEach(function (g) { fsg.append(h('button', { type: 'button', 'aria-pressed': gf === g ? 'true' : 'false', onclick: function () { S.gf = g; draw(); } }, g === 'ALL' ? 'সব' : 'গ্রুপ ' + g)); }); w.append(fsg); ms = ms.filter(function (m) { return m.stage !== 'league' || gf === 'ALL' || m.grp === gf; }); }
     var ko = ms.filter(function (m) { return m.stage !== 'league'; }).sort(function (a, b) { var o = { r16: -2, qf: -1, sf: 0, q1: 0, el: 1, third: 1, q2: 2, final: 3 }; return o[a.stage] - o[b.stage] || a.rd - b.rd; });
-    if (ko.length) { w.append(h('div', { class: 'rdh' }, 'নকআউট')); ko.forEach(function (m) { w.append(h('div', null, h('div', { class: 'note', style: 'margin:8px 0 -4px' }, stageLabel(m)), ticket(t, m))); }); }
+    var kg = koGroups(ko, ['r16', 'qf', 'sf', 'q1', 'el', 'third', 'q2', 'final'], function (m) { return h('div', null, h('div', { class: 'note', style: 'margin:8px 0 -4px' }, stageLabel(m)), ticket(t, m)); }, false);
+    if (kg.pend.length) { w.append(h('div', { class: 'rdh' }, 'নকআউট')); kg.pend.forEach(function (n) { w.append(n); }); }
     var rds = {}; ms.filter(function (m) { return m.stage === 'league'; }).forEach(function (m) { (rds[m.rd] = rds[m.rd] || []).push(m); });
     var keys = Object.keys(rds).map(Number).sort(function (a, b) { var da = rds[a].every(doneM), db2 = rds[b].every(doneM); return (da === db2) ? a - b : da ? 1 : -1; });
     var firstP = null, doneKeys = keys.filter(function (r) { return rds[r].every(doneM); }), anyP = doneKeys.length < keys.length, shownDone = false;
     keys.forEach(function (r) {
       var all = rds[r].every(doneM), list = rds[r].slice().sort(function (a, b) { return (doneM(a) ? 1 : 0) - (doneM(b) ? 1 : 0) || (a.ts || 0) - (b.ts || 0); });
       if (!all) { var cur = firstP === null; if (cur) firstP = r; w.append(h('div', { class: 'rdh' }, 'রাউন্ড ' + r, h('span', { class: 'nw' }, cur ? '▶ চলমান' : 'আসছে'))); list.forEach(function (m) { w.append(ticket(t, m)); }); return; }
-      if (!shownDone) { shownDone = true; w.append(h('div', { class: 'rdh' }, '✓ শেষ হওয়া রাউন্ড')); }
+      if (!shownDone) { shownDone = true; w.append(h('div', { class: 'rdh' }, '✓ শেষ হওয়া রাউন্ড')); kg.done.forEach(function (n) { w.append(n); }); }
       var dt = h('details', { class: 'rdd' }, h('summary', null, h('span', null, 'রাউন্ড ' + r + ' ✓'), h('small', null, list.length + ' ম্যাচ · দেখতে ট্যাপ করুন')));
       dt.open = rdOpen[r] != null ? !!rdOpen[r] : (!anyP && r === doneKeys[doneKeys.length - 1]);
       dt.addEventListener('toggle', function () { rdOpen[r] = dt.open; });
       list.forEach(function (m) { dt.append(ticket(t, m)); }); w.append(dt);
     });
+    if (!shownDone && kg.done.length) { w.append(h('div', { class: 'rdh' }, '✓ শেষ হওয়া রাউন্ড')); kg.done.forEach(function (n) { w.append(n); }); }
     w.append(h('p', { class: 'note', style: 'margin-top:12px' }, S.canWrite ? 'ভুল রেজাল্ট ঠিক করতে ম্যাচে ট্যাপ করে গেম এডিট বা ডিলিট করুন।' : 'নিজের ম্যাচে ট্যাপ করে স্ক্রিনশট দিলেই রেজাল্ট অটো যোগ হয়ে যাবে।'));
     return w;
   }
@@ -1569,7 +1588,9 @@ html[data-theme=winter] .stats.hs .stat{background:linear-gradient(160deg,#0b1d4
     if (how) how.lastChild.style.whiteSpace = 'pre-line';
     if (!ko.length) return h('div', null, how, h('div', { class: 'empty' }, t.ko === 'grp' ? 'গ্রুপ পর্ব শেষ হলে রাউন্ড অব ১৬ তৈরি হবে।' : 'লীগ শেষ হলে নকআউট তৈরি হবে।'));
     var w = h('div', { class: 'ko' }); if (how) w.append(how);
-    ['r16', 'qf', 'q1', 'el', 'q2', 'sf', 'final', 'third'].forEach(function (st) { var l = ko.filter(function (m) { return m.stage === st; }); if (!l.length) return; w.append(h('div', { class: 'rdh' }, { r16: 'রাউন্ড অব ১৬', qf: 'কোয়ার্টার-ফাইনাল', q1: 'কোয়ালিফায়ার ১ (১ম বনাম ২য়)', el: 'এলিমিনেটর (৩য় বনাম ৪র্থ)', q2: 'কোয়ালিফায়ার ২', sf: 'সেমিফাইনাল', final: 'ফাইনাল', third: 'তৃতীয় স্থান' }[st])); l.forEach(function (m) { w.append(ticket(t, m)); }); });
+    var kg = koGroups(ko, ['r16', 'qf', 'q1', 'el', 'q2', 'sf', 'final', 'third'], function (m) { return ticket(t, m); }, true);
+    kg.pend.forEach(function (n) { w.append(n); });
+    if (kg.done.length) { w.append(h('div', { class: 'rdh' }, '✓ শেষ হওয়া নকআউট')); kg.done.forEach(function (n) { w.append(n); }); }
     return w;
   }
   function statsSub(t, ms, type) {
